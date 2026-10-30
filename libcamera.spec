@@ -1,7 +1,7 @@
 Name:    libcamera
 Epoch:   1
 Version: 0.7.2
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: A library to support complex camera ISPs
 # see .reuse/dep5 and COPYING for details
 License: LGPL-2.1-or-later
@@ -13,13 +13,14 @@ Source2: qcam.metainfo.xml
 Source3: 70-libcamera.rules
 
 Patch01: 0001-disable-rpi-pisp.patch
+Patch02: 0002-fix-ov01a10-flickering.patch
 # Expose Intel IPU cameras through the proprietary libcamhal HAL (full Intel
 # imaging) instead of the software ISP. See the patch header for details.
 # The default "auto" pipeline set now includes the "libcamhal" handler.
 # At runtime "simple" detects libcamhal and yields Intel IPU devices to it, so
 # the IPU camera is exposed only through the HAL (full Intel imaging) while the
 # software-ISP path stays available for everything else.
-Patch02: 0002-add-libcamhal-pipeline-handler.patch
+Patch03: 0003-add-libcamhal-pipeline-handler.patch
 
 # libcamera does not currently build on these architectures
 ExcludeArch: s390x ppc64le
@@ -39,11 +40,13 @@ BuildRequires: gnutls-devel
 BuildRequires: pkgconfig(gstreamer-video-1.0)
 BuildRequires: pkgconfig(gstreamer-allocators-1.0)
 BuildRequires: libatomic
+BuildRequires: pkgconfig(libdw)
 BuildRequires: libevent-devel
 BuildRequires: libjpeg-turbo-devel
 BuildRequires: libtiff-devel
 %if ! 0%{?rhel}
 BuildRequires: libunwind-devel
+BuildRequires: pkgconfig(libdw)
 %endif
 BuildRequires: libyaml-devel
 BuildRequires: libyuv-devel
@@ -136,8 +139,6 @@ Python bindings for %{name}
 %autosetup -p1 -n %{name}-v%{version}
 
 %build
-# cam/qcam crash with LTO
-%global _lto_cflags %{nil}
 export CFLAGS="%{optflags} -Wno-deprecated-declarations"
 # Set also max-devirt-targets=1 to prevent compilation errors,
 # maybe due to https://gcc.gnu.org/bugzilla/show_bug.cgi?id=120345.
@@ -148,7 +149,7 @@ export CXXFLAGS="%{optflags} -Wno-deprecated-declarations --param=max-devirt-tar
 %meson \
     -Dv4l2=enabled \
     -Dlc-compliance=disabled \
-    %{?rhel:-Dlibunwind=disabled} \
+    -Dlibunwind=disabled \
     -Dtest=true \
     -Ddocumentation=disabled \
     -Drpi-awb-nn=disabled \
@@ -161,7 +162,7 @@ export CXXFLAGS="%{optflags} -Wno-deprecated-declarations --param=max-devirt-tar
     %{?__debug_package:%{__debug_install_post}} \
     %{__arch_install_post} \
     %{__os_install_post} \
-    %{_builddir}/%{name}-v%{version}/src/ipa/ipa-sign-install.sh %{_builddir}/%{name}-v%{version}/%{_vpath_builddir}/src/ipa-priv-key.pem %{buildroot}/%{_libdir}/libcamera/ipa_*.so \
+    %{_builddir}/%{name}-v%{version}/src/ipa/ipa-sign-install.sh %{_builddir}/%{name}-v%{version}/%{_vpath_builddir}/src/ipa-priv-key.pem %{buildroot}/%{_libdir}/libcamera/ipa/ipa_*.so \
 %{nil}
 
 %install
@@ -219,22 +220,19 @@ install -D -m 644 %SOURCE3 %{buildroot}/%{_udevrulesdir}/
 %{python3_sitearch}/*
 
 %changelog
-* Sun Sep 06 2026 Simone Caronni <negativo17@gmail.com> - 1:0.7.2-1
-- Update to Fedora 0.7.2-1.
+* Fri Oct 30 2026 Simone Caronni <negativo17@gmail.com> - 1:0.7.2-2
+- Rebase on Fedora 0.7.2-2.
 
-* Tue Jul 14 2026 Simone Caronni <negativo17@gmail.com> - 1:0.7.1-8
-- Map front/back camera correctly from camhal information.
+* Wed Oct 14 2026 Milan Zamazal <mzamazal@redhat.com> - 0.7.2-2
+- Bump version to avoid a conflict with a different, discarded, 0.7.2-1 build
 
-* Thu Jul 09 2026 negativo17 <build@negativo17.org> - 1:0.7.1-7
-- Add libcamhal pipeline handler for Intel IPU (IPU6/IPU7/IPU8) cameras.
-- Have the "simple" software-ISP handler detect libcamhal at runtime and yield
-  Intel IPU devices to the HAL, so the IPU camera is exposed only through
-  libcamhal (full Intel imaging) with no software-ISP duplicate.
-- Bump Epoch to 1.
+* Wed Oct 14 2026 Kate Hsuan <hpa@redhat.com> - 0.7.2-1
+- Update to the upstream version 0.7.2
+- Improve the image quality of Sony IMX471
 
-* Tue Aug 18 2026 Milan Zamazal <mzamazal@redhat.com> - 0.7.2-1
-- Update to version 0.7.2
-- Resolves: rhbz#2483190
+* Wed Oct 07 2026 Milan Zamazal <mzamazal@redhat.com> - 0.7.1-2
+- Fix IPA signing path (rhbz#2547048)
+- Add libdw build dependency
 
 * Fri May 01 2026 Milan Zamazal <mzamazal@redhat.com> - 0.7.1-1
 - Update to version 0.7.1
