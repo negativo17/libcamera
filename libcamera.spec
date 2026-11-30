@@ -1,7 +1,7 @@
 Name:    libcamera
 Epoch:   1
 Version: 0.7.2
-Release: 5%{?dist}
+Release: 6%{?dist}
 Summary: A library to support complex camera ISPs
 # see .reuse/dep5 and COPYING for details
 License: LGPL-2.1-or-later
@@ -12,7 +12,6 @@ Source1: qcam.desktop
 Source2: qcam.metainfo.xml
 Source3: 70-libcamera.rules
 
-Patch01: 0001-disable-rpi-pisp.patch
 Patch02: 0002-fix-ov01a10-flickering.patch
 # Expose Intel IPU cameras through the proprietary libcamhal HAL (full Intel
 # imaging) instead of the software ISP. See the patch header for details.
@@ -30,7 +29,7 @@ BuildRequires: gcc-c++
 %ifarch x86_64
 BuildRequires: libcamhal-devel
 %endif
-BuildRequires: gtest-devel
+#BuildRequires: gtest-devel
 BuildRequires: desktop-file-utils
 BuildRequires: meson
 BuildRequires: openssl
@@ -59,6 +58,9 @@ BuildRequires: python3-ply
 BuildRequires: python3-pyyaml
 BuildRequires: SDL2-devel
 BuildRequires: systemd-devel
+%ifarch %{arm64}
+BuildRequires: libpisp-devel
+%endif
 # libcamera is not really usable without its IPA plugins
 Recommends: %{name}-ipa%{?_isa}
 # The libcamhal pipeline handler dlopen()s this at runtime; it is also used by
@@ -216,6 +218,12 @@ install -D -m 644 %SOURCE3 %{buildroot}/%{_udevrulesdir}/
 %{python3_sitearch}/*
 
 %changelog
+* Mon Nov 30 2026 Simone Caronni <negativo17@gmail.com> - 1:0.7.2-6
+- Rebase on Fedora 0.7.2-6.
+
+* Tue Nov 17 2026 Peter Robinson <pbrobinson@fedoraproject.org> - 0.7.2-6
+- Enable RPi5 ISP support
+
 * Fri Oct 30 2026 Simone Caronni <negativo17@gmail.com> - 1:0.7.2-5
 - Rebase on Fedora 0.7.2-5.
 

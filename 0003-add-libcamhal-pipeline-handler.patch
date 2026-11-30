@@ -24,11 +24,10 @@ buffers cycle once.
 By default only camera 0 (the primary bound sensor) is registered, since the
 HAL enumerates every configured sensor slot regardless of presence; set
 LIBCAMERA_CAMHAL_CAMERAS=all (or an id) to override.
-diff --git a/meson.build b/meson.build
-index e86a4f7..5ba450b 100644
---- a/meson.build
-+++ b/meson.build
-@@ -217,6 +217,9 @@ arch_x86 = ['x86', 'x86_64']
+diff -Naur a/meson.build b/meson.build
+--- a/meson.build	2026-07-10 12:12:38.000000000 +0200
++++ b/meson.build	2026-11-30 08:36:45.597878559 +0100
+@@ -217,6 +217,9 @@
  pipelines_support = {
      'imx8-isi':     arch_arm,
      'ipu3':         arch_x86,
@@ -37,8 +36,8 @@ index e86a4f7..5ba450b 100644
 +    'libcamhal':    ['x86_64'],
      'mali-c55':     arch_arm,
      'rkisp1':       arch_arm,
-     #'rpi/pisp':     arch_arm,
-@@ -252,6 +255,13 @@ if get_option('test')
+     'rpi/pisp':     arch_arm,
+@@ -252,6 +255,13 @@
      endforeach
  endif
  
@@ -52,11 +51,10 @@ index e86a4f7..5ba450b 100644
  # Utilities are parsed first to provide support for other components.
  subdir('utils')
  
-diff --git a/meson_options.txt b/meson_options.txt
-index 20baacc..b32c12f 100644
---- a/meson_options.txt
-+++ b/meson_options.txt
-@@ -80,6 +80,7 @@ option('pipelines',
+diff -Naur a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt	2026-07-10 12:12:38.000000000 +0200
++++ b/meson_options.txt	2026-11-30 08:36:45.597960433 +0100
+@@ -80,6 +80,7 @@
              'auto',
              'imx8-isi',
              'ipu3',
@@ -64,11 +62,9 @@ index 20baacc..b32c12f 100644
              'mali-c55',
              'rkisp1',
              'rpi/pisp',
-diff --git a/src/libcamera/pipeline/libcamhal/camhal_wrapper.cpp b/src/libcamera/pipeline/libcamhal/camhal_wrapper.cpp
-new file mode 100644
-index 0000000..9783fab
---- /dev/null
-+++ b/src/libcamera/pipeline/libcamhal/camhal_wrapper.cpp
+diff -Naur a/src/libcamera/pipeline/libcamhal/camhal_wrapper.cpp b/src/libcamera/pipeline/libcamhal/camhal_wrapper.cpp
+--- a/src/libcamera/pipeline/libcamhal/camhal_wrapper.cpp	1970-01-01 01:00:00.000000000 +0100
++++ b/src/libcamera/pipeline/libcamhal/camhal_wrapper.cpp	2026-11-30 08:36:45.598048750 +0100
 @@ -0,0 +1,350 @@
 +/* SPDX-License-Identifier: LGPL-2.1-or-later */
 +/*
@@ -420,11 +416,9 @@ index 0000000..9783fab
 +	delete c;
 +	hal_unref();
 +}
-diff --git a/src/libcamera/pipeline/libcamhal/camhal_wrapper.h b/src/libcamera/pipeline/libcamhal/camhal_wrapper.h
-new file mode 100644
-index 0000000..252abfa
---- /dev/null
-+++ b/src/libcamera/pipeline/libcamhal/camhal_wrapper.h
+diff -Naur a/src/libcamera/pipeline/libcamhal/camhal_wrapper.h b/src/libcamera/pipeline/libcamhal/camhal_wrapper.h
+--- a/src/libcamera/pipeline/libcamhal/camhal_wrapper.h	1970-01-01 01:00:00.000000000 +0100
++++ b/src/libcamera/pipeline/libcamhal/camhal_wrapper.h	2026-11-30 08:36:45.598084146 +0100
 @@ -0,0 +1,94 @@
 +/* SPDX-License-Identifier: LGPL-2.1-or-later */
 +/*
@@ -520,11 +514,9 @@ index 0000000..252abfa
 +#ifdef __cplusplus
 +}
 +#endif
-diff --git a/src/libcamera/pipeline/libcamhal/libcamhal.cpp b/src/libcamera/pipeline/libcamhal/libcamhal.cpp
-new file mode 100644
-index 0000000..692487f
---- /dev/null
-+++ b/src/libcamera/pipeline/libcamhal/libcamhal.cpp
+diff -Naur a/src/libcamera/pipeline/libcamhal/libcamhal.cpp b/src/libcamera/pipeline/libcamhal/libcamhal.cpp
+--- a/src/libcamera/pipeline/libcamhal/libcamhal.cpp	1970-01-01 01:00:00.000000000 +0100
++++ b/src/libcamera/pipeline/libcamhal/libcamhal.cpp	2026-11-30 08:36:45.598125655 +0100
 @@ -0,0 +1,510 @@
 +/* SPDX-License-Identifier: LGPL-2.1-or-later */
 +/*
@@ -1036,11 +1028,9 @@ index 0000000..692487f
 +REGISTER_PIPELINE_HANDLER(PipelineHandlerLibcamhal, "libcamhal")
 +
 +} /* namespace libcamera */
-diff --git a/src/libcamera/pipeline/libcamhal/meson.build b/src/libcamera/pipeline/libcamhal/meson.build
-new file mode 100644
-index 0000000..79c0538
---- /dev/null
-+++ b/src/libcamera/pipeline/libcamhal/meson.build
+diff -Naur a/src/libcamera/pipeline/libcamhal/meson.build b/src/libcamera/pipeline/libcamhal/meson.build
+--- a/src/libcamera/pipeline/libcamhal/meson.build	1970-01-01 01:00:00.000000000 +0100
++++ b/src/libcamera/pipeline/libcamhal/meson.build	2026-11-30 08:36:45.598223118 +0100
 @@ -0,0 +1,14 @@
 +# SPDX-License-Identifier: CC0-1.0
 +
@@ -1056,10 +1046,9 @@ index 0000000..79c0538
 +libcamhal_dep = dependency('libcamhal', required : true)
 +libcamera_deps += libcamhal_dep.partial_dependency(compile_args : true, includes : true)
 +libcamera_deps += cxx.find_library('dl', required : false)
-diff --git a/src/libcamera/pipeline/simple/simple.cpp b/src/libcamera/pipeline/simple/simple.cpp
-index c6fe12d..273ee47 100644
---- a/src/libcamera/pipeline/simple/simple.cpp
-+++ b/src/libcamera/pipeline/simple/simple.cpp
+diff -Naur a/src/libcamera/pipeline/simple/simple.cpp b/src/libcamera/pipeline/simple/simple.cpp
+--- a/src/libcamera/pipeline/simple/simple.cpp	2026-07-10 12:12:38.000000000 +0200
++++ b/src/libcamera/pipeline/simple/simple.cpp	2026-11-30 08:36:45.598332374 +0100
 @@ -48,6 +48,10 @@
  #include "libcamera/internal/v4l2_subdevice.h"
  #include "libcamera/internal/v4l2_videodevice.h"
@@ -1071,7 +1060,7 @@ index c6fe12d..273ee47 100644
  namespace libcamera {
  
  LOG_DEFINE_CATEGORY(SimplePipeline)
-@@ -2015,6 +2019,24 @@ bool SimplePipelineHandler::match(DeviceEnumerator *enumerator)
+@@ -2027,6 +2031,24 @@
  	std::shared_ptr<MediaDevice> media;
  
  	for (const SimplePipelineInfo &inf : supportedDevices) {
